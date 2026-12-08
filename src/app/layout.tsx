@@ -14,8 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MostCitizen Portfolio",
-  description: "Personal portfolio website of MostCitizen",
+  title: "이호윤 | Software Engineer Portfolio",
+  description:
+    "효율적인 코드와 확장 가능한 시스템을 지향하는 소프트웨어 엔지니어 이호윤의 포트폴리오입니다. C#/.NET 시스템 현대화·성능 최적화, Flutter·Node.js 상용 앱 출시, AI 운영 자동화 경험을 담았습니다.",
 };
 
 export default function RootLayout({

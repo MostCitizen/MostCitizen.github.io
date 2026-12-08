@@ -7,7 +7,7 @@ import { ArrowDown, FileText } from "lucide-react";
 
 export function Hero() {
   return (
-    <section className="min-h-screen flex flex-col justify-center items-center px-6 pt-24 md:pt-32 relative overflow-hidden">
+    <section className="min-h-screen flex flex-col justify-center items-center px-6 pt-28 pb-12 md:pt-32 relative overflow-hidden">
       {/* 배경 장식 요소 */}
       <div className="absolute top-1/4 -left-20 w-72 h-72 bg-primary/10 dark:bg-primary/5 rounded-full blur-3xl -z-10" />
       <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-primary/10 dark:bg-primary/5 rounded-full blur-3xl -z-10" />
@@ -33,7 +33,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-lg md:text-xl max-w-2xl mx-auto leading-relaxed"
+          className="text-base md:text-lg text-zinc-600 dark:text-zinc-300 max-w-3xl mx-auto leading-relaxed whitespace-pre-line break-keep"
         >
           {portfolioData.about}
         </motion.p>
@@ -41,8 +41,26 @@ export function Hero() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3 }}
+          className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto"
+        >
+          {portfolioData.highlights.map((item) => (
+            <div key={item.label} className="glass-card rounded-2xl px-4 py-5">
+              <div className="text-xl md:text-2xl font-bold tracking-tight text-primary tabular-nums">
+                {item.value}
+              </div>
+              <div className="text-xs md:text-sm text-zinc-500 dark:text-zinc-400 mt-1 break-keep">
+                {item.label}
+              </div>
+            </div>
+          ))}
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
-          className="pt-10 flex flex-col sm:flex-row justify-center gap-4"
+          className="pt-4 flex flex-col sm:flex-row justify-center gap-4"
         >
           <a
             href="#projects"
@@ -73,7 +91,7 @@ export function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.2, duration: 1 }}
-        className="absolute bottom-10 hidden md:block"
+        className="mt-12 hidden md:block"
       >
         <div className="flex flex-col items-center gap-2 text-zinc-400">
           <span className="text-[10px] uppercase tracking-[0.3em] font-bold">Scroll</span>

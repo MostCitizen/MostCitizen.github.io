@@ -372,7 +372,7 @@ const htmlTemplate = `
   <div class="section">
     <div class="section-title">Skills</div>
     <div class="skills-grid">
-      ${['Backend', 'Frontend', 'Mobile', 'Database', 'Others'].map(cat => {
+      ${['Backend', 'Desktop / Client', 'Mobile', 'Database', 'Others'].map(cat => {
   const catSkills = portfolioData.skills.filter(s => s.category === cat);
   if (catSkills.length === 0) return '';
   return `
