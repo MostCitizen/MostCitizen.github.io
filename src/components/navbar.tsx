@@ -1,111 +1,108 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ThemeToggle } from "./theme-toggle";
+import { portfolioData } from "@/data/portfolio";
+import { motion, useScroll, useSpring } from "framer-motion";
 
 const navLinks = [
-  { id: "projects", index: "01", name: "Projects" },
-  { id: "experience", index: "02", name: "Experience" },
-  { id: "skills", index: "03", name: "Skills" },
-  { id: "contact", index: "04", name: "Contact" },
+  { id: "skills", name: "Skills" },
+  { id: "projects", name: "Projects" },
+  { id: "contact", name: "Contact" },
 ];
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
+  const [onDark, setOnDark] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40, restDelta: 0.001 });
 
   useEffect(() => {
+    // Sections stack (hero and skills are pinned, later ones slide over them),
+    // so "current" = the LAST section in DOM order whose top has reached the line.
     const onScroll = () => {
       setScrolled(window.scrollY > 8);
-      // The last section is too short to cross the observer band — mark it active at page bottom.
+      const sections = Array.from(document.querySelectorAll<HTMLElement>("main > section"));
+
+      const probe = 28; // navbar middle
+      const under = sections.filter((s) => s.getBoundingClientRect().top <= probe).pop();
+      setOnDark(under?.dataset.tone === "ink");
+
+      const line = window.innerHeight * 0.35;
+      const current = navLinks
+        .map((l) => document.getElementById(l.id))
+        .filter((el): el is HTMLElement => !!el && el.getBoundingClientRect().top <= line)
+        .pop();
       const atBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      if (atBottom) setActiveId(navLinks[navLinks.length - 1].id);
+      setActiveId(atBottom ? navLinks[navLinks.length - 1].id : current?.id ?? "");
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const sections = navLinks
-      .map((l) => document.getElementById(l.id))
-      .filter((el): el is HTMLElement => Boolean(el));
-    if (sections.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: "-30% 0px -60% 0px", threshold: [0, 0.2] }
-    );
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 px-5 sm:px-8 transition-colors duration-300 ${
-        scrolled ? "bg-paper/90 backdrop-blur-md" : "bg-transparent"
-      }`}
+      className={`fixed inset-x-0 top-0 z-50 px-5 sm:px-8 transition-[background-color,box-shadow] duration-300 ${
+        onDark ? "vars-ink" : ""
+      } ${scrolled ? "bg-paper/85 backdrop-blur-md" : "bg-transparent"}`}
     >
       <nav
         aria-label="Primary navigation"
-        className={`mx-auto flex h-14 max-w-[1200px] items-center justify-between border-b transition-colors duration-300 ${
-          scrolled ? "border-rule" : "border-transparent"
-        }`}
+        className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-6"
       >
-        <a href="#" className="flex items-baseline gap-2 text-ink">
-          <span className="text-[15px] font-bold tracking-tight">이호윤</span>
-          <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-            Software Engineer
-          </span>
-        </a>
+        {/* Name as a plain label — intentionally not a link */}
+        <span className="text-[15px] font-bold tracking-tight text-ink">{portfolioData.name}</span>
 
-        <div className="flex items-center gap-6">
-          <ul className="hidden md:flex items-center gap-6">
-            {navLinks.map((link) => {
-              const isActive = activeId === link.id;
-              return (
-                <li key={link.id}>
-                  <a
-                    href={`#${link.id}`}
-                    aria-current={isActive ? "true" : undefined}
-                    className={`group inline-flex items-baseline gap-1.5 text-[13px] font-medium transition-colors ${
-                      isActive ? "text-ink" : "text-muted hover:text-ink"
+        <div className="flex items-center gap-5 sm:gap-6">
+        <ul className="flex items-center gap-4 sm:gap-7">
+          {navLinks.map((link) => {
+            const isActive = activeId === link.id;
+            return (
+              <li key={link.id}>
+                <a
+                  href={`#${link.id}`}
+                  aria-current={isActive ? "true" : undefined}
+                  className={`relative text-[13px] font-medium transition-colors ${
+                    isActive ? "text-ink" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {link.name}
+                  <span
+                    aria-hidden
+                    className={`absolute -bottom-1.5 left-0 h-[2px] w-full origin-left bg-accent transition-transform duration-300 ${
+                      isActive ? "scale-x-100" : "scale-x-0"
                     }`}
-                  >
-                    <span
-                      className={`font-mono text-[10px] tabular-nums transition-colors ${
-                        isActive ? "text-accent" : "text-muted/70"
-                      }`}
-                    >
-                      {link.index}
-                    </span>
-                    {link.name}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+                  />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
 
-          <div className="flex items-center gap-2">
-            <a
-              href="/LeeHoYoon_Portfolio.pdf"
-              download="LeeHoYoon_Portfolio.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-8 items-center border border-ink bg-ink px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-paper transition-colors hover:bg-accent hover:border-accent hover:text-accent-ink"
-            >
-              Résumé PDF
-            </a>
-            <ThemeToggle />
-          </div>
+        <a
+          href="/LeeHoYoon_Portfolio.pdf"
+          download="LeeHoYoon_Portfolio.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-8 items-center rounded-full bg-ink px-4 text-[12px] font-semibold text-paper transition-colors hover:bg-accent hover:text-accent-ink"
+        >
+          PDF
+        </a>
         </div>
       </nav>
+
+      {/* Reading progress */}
+      <motion.div
+        aria-hidden
+        style={{ scaleX: progress }}
+        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-accent"
+      />
     </header>
   );
 }

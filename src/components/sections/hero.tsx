@@ -1,112 +1,142 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { portfolioData } from "@/data/portfolio";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
+/** One line of text that slides up from behind a mask. */
+function RevealLine({
+  children,
+  delay,
+  reduce,
+  className = "",
+}: {
+  children: React.ReactNode;
+  delay: number;
+  reduce: boolean;
+  className?: string;
+}) {
+  return (
+    <span className={`block overflow-hidden pb-[0.08em] ${className}`}>
+      <motion.span
+        className="block"
+        initial={reduce ? false : { y: "110%" }}
+        animate={{ y: "0%" }}
+        transition={{ duration: 0.9, delay, ease }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
 export function Hero() {
-  const reduce = useReducedMotion();
-  const fade = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 10 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.6, delay, ease },
-        };
+  const reduce = !!useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "-18%"]);
+  const opacity = useTransform(scrollYProgress, [0, 0.75], [1, reduce ? 1 : 0]);
+
+  const nameChars = Array.from(portfolioData.name);
 
   return (
-    <section id="main-content" className="px-5 sm:px-8 pt-28 md:pt-36 pb-16 md:pb-20">
-      <div className="mx-auto max-w-[1200px]">
-        {/* Meta line */}
-        <motion.div
-          {...fade(0)}
-          className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-rule pb-4"
-        >
-          <span className="eyebrow">Portfolio — 2026</span>
-          <span className="eyebrow">C# · .NET · WPF · Flutter · Node.js</span>
-        </motion.div>
-
-        {/* Headline */}
-        <div className="grid grid-cols-1 gap-y-10 pt-10 md:pt-14 lg:grid-cols-12 lg:gap-x-8">
-          <motion.div {...fade(0.05)} className="lg:col-span-8">
-            <h1 className="text-ink">
-              <span className="block text-[clamp(4.5rem,15vw,11rem)] font-bold leading-[0.9] tracking-[-0.05em]">
-                {portfolioData.name}
-                <span className="text-accent">.</span>
-              </span>
-              <span className="mt-6 block font-display text-[clamp(1.6rem,3.6vw,2.75rem)] font-medium leading-[1.1] tracking-[-0.03em] text-ink-2">
-                Efficient code &amp;
-                <br />
-                scalable systems.
-              </span>
-            </h1>
-          </motion.div>
-
-          <motion.div
-            {...fade(0.12)}
-            className="lg:col-span-4 flex flex-col justify-end gap-8"
-          >
-            <p className="max-w-[44ch] text-[15px] md:text-base leading-[1.75] text-ink-2 whitespace-pre-line">
-              {portfolioData.about}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <a
-                href="#projects"
-                className="group inline-flex h-11 items-center gap-2 bg-accent px-5 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90"
-              >
-                프로젝트 보기
-                <ArrowDown
-                  className="h-4 w-4 transition-transform group-hover:translate-y-0.5"
-                  strokeWidth={2}
-                />
-              </a>
-              <a
-                href={`mailto:${portfolioData.email}`}
-                className="group inline-flex items-center gap-1 text-sm font-semibold text-ink"
-              >
-                <span className="link-underline">연락하기</span>
-                <ArrowUpRight
-                  className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  strokeWidth={2}
-                />
-              </a>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Impact strip — spec-sheet style */}
-        <motion.dl
-          {...fade(0.2)}
-          aria-label="주요 성과"
-          className="mt-16 md:mt-24 grid grid-cols-2 lg:grid-cols-4 border-t-2 border-ink"
-        >
-          {portfolioData.highlights.map((item, i) => (
-            <div
-              key={item.label}
-              className={`flex flex-col gap-3 py-6 pr-4 ${
-                i % 2 === 1 ? "pl-4 border-l border-rule" : ""
-              } ${i >= 2 ? "border-t border-rule lg:border-t-0" : ""} ${
-                i === 2 ? "lg:pl-4 lg:border-l" : ""
-              }`}
-            >
-              <dt className="order-2 text-[13px] leading-snug text-muted">{item.label}</dt>
-              <dd className="order-1 flex items-baseline gap-2">
-                <span className="font-mono text-[10px] text-accent">
-                  {String.fromCharCode(97 + i)}.
-                </span>
-                <span className="font-display text-[clamp(1.15rem,2.4vw,1.75rem)] font-semibold tracking-[-0.02em] text-ink whitespace-nowrap tabular-nums">
-                  {item.value}
-                </span>
-              </dd>
-            </div>
-          ))}
-        </motion.dl>
+    <section
+      id="main-content"
+      ref={ref}
+      className="tone-paper relative flex min-h-[100svh] items-center overflow-hidden px-5 sm:px-8"
+    >
+      {/* Ambient drifting color fields */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute -right-[10%] top-[8%] h-[55vmax] w-[55vmax] rounded-full bg-[radial-gradient(circle,rgba(194,65,12,0.16),transparent_62%)] blur-2xl animate-drift" />
+        <div className="absolute -left-[15%] bottom-[-20%] h-[45vmax] w-[45vmax] rounded-full bg-[radial-gradient(circle,rgba(23,22,15,0.08),transparent_65%)] blur-2xl animate-drift [animation-delay:-9s]" />
       </div>
+
+      <motion.div style={{ y, opacity }} className="relative mx-auto w-full max-w-[1200px]">
+        <motion.p
+          className="eyebrow mb-6 md:mb-8"
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.1 }}
+        >
+          Software Engineer
+        </motion.p>
+
+        <h1 className="text-ink">
+          <span className="flex overflow-hidden pb-[0.06em] text-[clamp(5rem,19vw,15rem)] font-bold leading-[0.88] tracking-[-0.055em]">
+            {nameChars.map((ch, i) => (
+              <motion.span
+                key={i}
+                className="inline-block"
+                initial={reduce ? false : { y: "105%" }}
+                animate={{ y: "0%" }}
+                transition={{ duration: 1, delay: 0.15 + i * 0.08, ease }}
+              >
+                {ch}
+              </motion.span>
+            ))}
+            <motion.span
+              className="inline-block text-accent"
+              initial={reduce ? false : { scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.15 + nameChars.length * 0.08 + 0.2, ease }}
+            >
+              .
+            </motion.span>
+          </span>
+
+          <span className="mt-6 block font-display text-[clamp(1.5rem,3.6vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.03em] text-ink-2 md:mt-8">
+            <RevealLine delay={0.55} reduce={reduce}>
+              Efficient code &amp;
+            </RevealLine>
+            <RevealLine delay={0.65} reduce={reduce}>
+              scalable systems.
+            </RevealLine>
+          </span>
+        </h1>
+      </motion.div>
+
+      {/* Scroll cue */}
+      <motion.a
+        href="#skills"
+        aria-label="아래로 스크롤"
+        className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 text-muted transition-colors hover:text-ink"
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8, delay: 1.2 }}
+      >
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em]">Scroll</span>
+        <span className="relative h-10 w-px overflow-hidden bg-rule">
+          <span className="absolute inset-0 bg-ink animate-scroll-cue" />
+        </span>
+      </motion.a>
+
+      {/* Status meta — balances the empty right side on wide screens */}
+      <motion.dl
+        aria-label="현재 상태"
+        className="pointer-events-none absolute inset-x-0 bottom-10 hidden px-5 sm:px-8 lg:block"
+        initial={reduce ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 1.1, ease }}
+      >
+        <div className="mx-auto flex max-w-[1200px] flex-col items-end gap-2 text-right font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+          <div className="flex items-center gap-2">
+            <dt className="sr-only">Stack</dt>
+            <dd>C# / .NET · Flutter · Node.js</dd>
+          </div>
+          <div className="flex items-center gap-2 text-ink">
+            <dt className="sr-only">Status</dt>
+            <dd className="flex items-center gap-2">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+              </span>
+              Open to work
+            </dd>
+          </div>
+        </div>
+      </motion.dl>
     </section>
   );
 }

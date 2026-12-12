@@ -7,17 +7,34 @@ import { GitHubIcon, PlayStoreIcon, AppStoreIcon } from "@/components/icons";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { SectionShell } from "@/components/section-shell";
 
+const ease = [0.22, 1, 0.36, 1] as const;
+
+/** Keep "예약·회원관리" together: no line break on either side of a middle dot. */
+const noBreakDots = (text: string) => text.replace(/·/g, "\u2060·\u2060");
+
 const isPublicProject = (p: Project) =>
   !!(p.githubUrl || p.liveUrl || p.playStoreUrl || p.appStoreUrl);
 
 export function Projects() {
   const [selected, setSelected] = useState<Project | null>(null);
+  // The card that "flew" to the left; hidden in the grid until it flies back.
+  const [flying, setFlying] = useState<Flight | null>(null);
   const reduce = useReducedMotion();
   const lastTrigger = useRef<HTMLElement | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const open = (project: Project, trigger: HTMLElement) => {
     lastTrigger.current = trigger;
+    const rect = trigger.getBoundingClientRect();
+    // Only when there is room left of the drawer for the card to sit in.
+    const room = window.innerWidth - DRAWER_W - FLIGHT_GAP * 2;
+    if (!reduce && room >= 320) {
+      setFlying({
+        title: project.title,
+        rect,
+        lead: project === portfolioData.projects[0],
+      });
+    }
     setSelected(project);
   };
 
@@ -36,10 +53,17 @@ export function Projects() {
     };
   }, [selected]);
 
+  // The card is invisible (unfocusable) while its copy flies back; refocus once it shows again.
+  useEffect(() => {
+    if (!flying && !selected) lastTrigger.current?.focus();
+  }, [flying]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const projects = portfolioData.projects;
+
   return (
     <SectionShell
       id="projects"
-      index="01"
+      tone="sand"
       label="Selected Work"
       title={
         <>
@@ -49,25 +73,19 @@ export function Projects() {
       }
       lead="실무에서 직접 설계하고 개선한 프로젝트입니다. 항목을 누르면 구현 과정과 트러블슈팅을 볼 수 있습니다."
     >
-      <ol className="border-t-2 border-ink">
-        {portfolioData.projects.map((project, index) => {
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
+        {projects.map((project, index) => {
           const isLead = index === 0;
-          const isPublic = isPublicProject(project);
-          const hasLinks = !!(
-            project.playStoreUrl ||
-            project.appStoreUrl ||
-            project.githubUrl ||
-            project.liveUrl
-          );
-
+          const isLastOdd =
+            index === projects.length - 1 && (projects.length - 1) % 2 === 1;
           return (
-            <motion.li
+            <motion.article
               key={project.title}
-              initial={reduce ? false : { opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true, margin: "0px 0px -40px 0px" }}
-              transition={{ duration: 0.4 }}
-              className="border-b border-rule"
+              initial={reduce ? false : { opacity: 0, y: 64, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, margin: "0px 0px -60px 0px" }}
+              transition={{ duration: 0.8, delay: (index % 2) * 0.1, ease }}
+              className={`flex ${isLead || isLastOdd ? "md:col-span-2" : ""}`}
             >
               <div
                 role="button"
@@ -81,99 +99,29 @@ export function Projects() {
                     open(project, e.currentTarget);
                   }
                 }}
-                className="group relative -mx-3 grid cursor-pointer grid-cols-[2rem_1fr_auto] gap-x-3 px-3 py-7 transition-colors hover:bg-paper-2/60 sm:grid-cols-[2.5rem_1fr_auto] sm:gap-x-5 md:py-9"
+                className={`${cardBase(isLead)} group cursor-pointer transition-[translate,box-shadow,background-color] duration-300 motion-safe:hover:-translate-y-1 hover:shadow-[0_24px_48px_-28px_rgba(23,22,15,0.35)] ${
+                  flying?.title === project.title ? "invisible" : ""
+                }`}
               >
-                {/* Accent bar on hover */}
-                <span
-                  aria-hidden
-                  className="absolute left-0 top-0 h-full w-[2px] origin-top scale-y-0 bg-accent transition-transform duration-300 group-hover:scale-y-100"
-                />
-
-                <span className="pt-1.5 font-mono text-xs tabular-nums text-muted transition-colors group-hover:text-accent">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-
-                <div className="min-w-0">
-                  <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span
-                      className={`font-mono text-[10px] uppercase tracking-[0.14em] ${
-                        isPublic ? "text-accent" : "text-muted"
-                      }`}
-                    >
-                      {isPublic ? "● Public release" : "○ Enterprise"}
-                    </span>
-                    <span className="font-mono text-[11px] tabular-nums text-muted">
-                      {project.period}
-                    </span>
-                  </div>
-
-                  <h3
-                    className={`font-semibold tracking-[-0.025em] text-ink text-balance transition-colors group-hover:text-accent ${
-                      isLead
-                        ? "text-[clamp(1.5rem,3vw,2.25rem)] leading-[1.15]"
-                        : "text-[clamp(1.2rem,2.2vw,1.6rem)] leading-[1.2]"
-                    }`}
-                  >
-                    {project.title}
-                  </h3>
-
-                  <p
-                    className={`mt-3 max-w-[64ch] leading-relaxed text-ink-2 ${
-                      isLead ? "text-[15px] md:text-base" : "text-[14px] md:text-[15px]"
-                    }`}
-                  >
-                    {project.description}
-                  </p>
-
-                  <p className="mt-4 font-mono text-[11px] leading-relaxed text-muted">
-                    {project.techStack.join("  /  ")}
-                  </p>
-
-                  {hasLinks && (
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {project.playStoreUrl && (
-                        <StoreLink href={project.playStoreUrl} label="Google Play">
-                          <PlayStoreIcon className="h-3.5 w-3.5" />
-                        </StoreLink>
-                      )}
-                      {project.appStoreUrl && (
-                        <StoreLink href={project.appStoreUrl} label="App Store">
-                          <AppStoreIcon className="h-3.5 w-3.5" />
-                        </StoreLink>
-                      )}
-                      {project.githubUrl && (
-                        <StoreLink href={project.githubUrl} label="GitHub">
-                          <GitHubIcon className="h-3.5 w-3.5" />
-                        </StoreLink>
-                      )}
-                      {project.liveUrl && (
-                        <StoreLink href={project.liveUrl} label="Live">
-                          <ExternalLink className="h-3.5 w-3.5" strokeWidth={2} />
-                        </StoreLink>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                <span className="flex h-9 w-9 items-center justify-center border border-rule text-muted transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink">
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
-                  <span className="sr-only">상세 보기</span>
-                </span>
+                <CardContent project={project} isLead={isLead} />
               </div>
-            </motion.li>
+            </motion.article>
           );
         })}
-      </ol>
+      </div>
 
-      {/* Detail drawer */}
-      <AnimatePresence>
+      {/* Detail drawer (+ the clicked card flying to the left of it) */}
+      <AnimatePresence onExitComplete={() => setFlying(null)}>
+        {selected && flying && (
+          <FlyingCard key="flying" flight={flying} project={selected} />
+        )}
         {selected && (
           <motion.div
             key="backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.35 }}
             className="fixed inset-0 z-[60] bg-black/45 backdrop-blur-[2px]"
             onClick={() => setSelected(null)}
           >
@@ -184,20 +132,20 @@ export function Projects() {
               initial={reduce ? false : { x: "100%" }}
               animate={{ x: 0 }}
               exit={reduce ? undefined : { x: "100%" }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.5, ease }}
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 top-0 flex h-full w-full max-w-[720px] flex-col bg-paper text-ink shadow-[-24px_0_60px_-30px_rgba(0,0,0,0.35)] sm:border-l sm:border-rule"
+              className="tone-paper absolute right-0 top-0 flex h-full w-full max-w-[720px] flex-col shadow-[-24px_0_60px_-30px_rgba(0,0,0,0.35)]"
             >
-              <div className="flex items-start justify-between gap-6 border-b border-rule px-6 py-6 sm:px-10">
+              <div className="flex items-start justify-between gap-6 px-6 pb-6 pt-8 sm:px-10">
                 <div className="min-w-0">
                   <span className="font-mono text-[11px] tabular-nums text-accent">
                     {selected.period}
                   </span>
                   <h3
                     id="project-drawer-title"
-                    className="mt-2 text-[clamp(1.35rem,3vw,1.9rem)] font-semibold leading-[1.2] tracking-[-0.025em] text-balance"
+                    className="mt-2 text-[clamp(1.4rem,3vw,2rem)] font-semibold leading-[1.2] tracking-[-0.025em] text-balance"
                   >
-                    {selected.title}
+                    {noBreakDots(selected.title)}
                   </h3>
                 </div>
                 <button
@@ -205,23 +153,25 @@ export function Projects() {
                   type="button"
                   onClick={() => setSelected(null)}
                   aria-label="닫기"
-                  className="flex h-9 w-9 flex-none items-center justify-center border border-rule text-muted transition-colors hover:border-ink hover:text-ink"
+                  className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-paper-2 text-ink-2 transition-colors hover:bg-ink hover:text-paper"
                 >
                   <X className="h-4 w-4" strokeWidth={2} />
                 </button>
               </div>
 
-              <div className="no-scrollbar flex-1 space-y-10 overflow-y-auto px-6 py-8 sm:px-10">
+              <div className="no-scrollbar flex-1 space-y-10 overflow-y-auto px-6 pb-10 sm:px-10">
                 {(selected.role || selected.contribution) && (
-                  <dl className="grid grid-cols-1 border-t-2 border-ink sm:grid-cols-2">
+                  <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {selected.role && (
-                      <div className="py-4 sm:pr-6">
+                      <div className="rounded-2xl bg-paper-2 p-5">
                         <dt className="eyebrow">Role</dt>
-                        <dd className="mt-2 text-sm font-medium leading-relaxed">{selected.role}</dd>
+                        <dd className="mt-2 text-sm font-medium leading-relaxed">
+                          {selected.role}
+                        </dd>
                       </div>
                     )}
                     {selected.contribution && (
-                      <div className="border-t border-rule py-4 sm:border-l sm:border-t-0 sm:pl-6">
+                      <div className="rounded-2xl bg-accent-soft p-5">
                         <dt className="eyebrow">Contribution</dt>
                         <dd className="mt-2 text-sm font-medium leading-relaxed text-accent">
                           {selected.contribution}
@@ -237,36 +187,44 @@ export function Projects() {
                   </p>
                 </DrawerBlock>
 
-                {selected.keyAchievements && selected.keyAchievements.length > 0 && (
-                  <DrawerBlock label="Key Achievements">
-                    <ol className="space-y-3">
-                      {selected.keyAchievements.map((a, i) => (
-                        <li
-                          key={i}
-                          className="grid grid-cols-[2rem_1fr] text-[15px] leading-[1.75] text-ink-2"
-                        >
-                          <span className="pt-[3px] font-mono text-[11px] tabular-nums text-accent">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          <span>{a}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </DrawerBlock>
-                )}
+                {selected.keyAchievements &&
+                  selected.keyAchievements.length > 0 && (
+                    <DrawerBlock label="Key Achievements">
+                      <ol className="space-y-3">
+                        {selected.keyAchievements.map((a, i) => (
+                          <li
+                            key={i}
+                            className="grid grid-cols-[2rem_1fr] text-[15px] leading-[1.75] text-ink-2"
+                          >
+                            <span className="pt-[3px] font-mono text-[11px] tabular-nums text-accent">
+                              {String(i + 1).padStart(2, "0")}
+                            </span>
+                            <span>{a}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </DrawerBlock>
+                  )}
 
                 {selected.challenges && (
                   <DrawerBlock label="Troubleshooting">
-                    <p className="border-l-2 border-accent bg-accent-soft py-4 pl-5 pr-4 text-[15px] leading-[1.8] text-ink-2">
+                    <p className="rounded-2xl bg-paper-2 p-5 text-[15px] leading-[1.8] text-ink-2">
                       {selected.challenges}
                     </p>
                   </DrawerBlock>
                 )}
 
                 <DrawerBlock label="Stack">
-                  <p className="font-mono text-xs leading-relaxed text-muted">
-                    {selected.techStack.join("  /  ")}
-                  </p>
+                  <ul className="flex flex-wrap gap-2">
+                    {selected.techStack.map((t) => (
+                      <li
+                        key={t}
+                        className="rounded-full bg-paper-2 px-3 py-1 font-mono text-[11px] text-ink-2"
+                      >
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
                 </DrawerBlock>
               </div>
 
@@ -274,7 +232,7 @@ export function Projects() {
                 selected.appStoreUrl ||
                 selected.githubUrl ||
                 selected.liveUrl) && (
-                <div className="flex flex-wrap gap-2 border-t border-rule px-6 py-5 sm:px-10">
+                <div className="flex flex-wrap gap-2 bg-paper-2 px-6 py-5 sm:px-10">
                   {selected.playStoreUrl && (
                     <DrawerLink href={selected.playStoreUrl} primary>
                       <PlayStoreIcon className="h-4 w-4" /> Google Play
@@ -292,7 +250,8 @@ export function Projects() {
                   )}
                   {selected.liveUrl && (
                     <DrawerLink href={selected.liveUrl}>
-                      <ExternalLink className="h-4 w-4" strokeWidth={2} /> Live Demo
+                      <ExternalLink className="h-4 w-4" strokeWidth={2} /> Live
+                      Demo
                     </DrawerLink>
                   )}
                 </div>
@@ -305,13 +264,179 @@ export function Projects() {
   );
 }
 
+const DRAWER_W = 720;
+const FLIGHT_GAP = 48;
+
+type Flight = { title: string; rect: DOMRect; lead: boolean };
+
+const cardBase = (isLead: boolean) =>
+  `relative flex w-full flex-1 flex-col overflow-hidden rounded-3xl p-7 md:p-10 ${
+    isLead ? "bg-ink text-paper" : "bg-card"
+  }`;
+
+/**
+ * A copy of the clicked card that starts exactly over it, then moves and shrinks
+ * into the free space left of the drawer. Exit plays the reverse, so the card
+ * looks like it returns to its slot in the grid. Transform-only (no reflow).
+ */
+function FlyingCard({ flight, project }: { flight: Flight; project: Project }) {
+  const { rect } = flight;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const slotW = vw - DRAWER_W - FLIGHT_GAP * 2;
+  const slotH = vh - FLIGHT_GAP * 2;
+  const scale = Math.min(1, slotW / rect.width, slotH / rect.height);
+  const x = FLIGHT_GAP + (slotW - rect.width * scale) / 2 - rect.left;
+  const y = (vh - rect.height * scale) / 2 - rect.top;
+
+  return (
+    <motion.div
+      aria-hidden
+      className="pointer-events-none fixed z-[61] flex origin-top-left"
+      style={{
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+      }}
+      initial={{ x: 0, y: 0, scale: 1, rotate: 0 }}
+      animate={{ x, y, scale, rotate: -1.5 }}
+      exit={{ x: 0, y: 0, scale: 1, rotate: 0 }}
+      transition={{ duration: 0.6, ease }}
+    >
+      <div
+        className={`${cardBase(flight.lead)} shadow-[0_40px_80px_-30px_rgba(0,0,0,0.55)]`}
+      >
+        <CardContent project={project} isLead={flight.lead} />
+      </div>
+    </motion.div>
+  );
+}
+
+function CardContent({
+  project,
+  isLead,
+}: {
+  project: Project;
+  isLead: boolean;
+}) {
+  const isPublic = isPublicProject(project);
+  const hasLinks = !!(
+    project.playStoreUrl ||
+    project.appStoreUrl ||
+    project.githubUrl ||
+    project.liveUrl
+  );
+  return (
+    <>
+      <div className="mb-8 flex items-start justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] ${
+              isPublic
+                ? "bg-accent text-accent-ink"
+                : isLead
+                  ? "bg-white/10 text-paper"
+                  : "bg-paper-2 text-ink-2"
+            }`}
+          >
+            {isPublic ? "Public release" : "Enterprise"}
+          </span>
+          <span
+            className={`font-mono text-[11px] tabular-nums ${
+              isLead ? "text-paper/60" : "text-muted"
+            }`}
+          >
+            {project.period}
+          </span>
+        </div>
+        <span
+          className={`flex h-10 w-10 flex-none items-center justify-center rounded-full transition-[background-color,color,rotate] duration-300 group-hover:rotate-45 ${
+            isLead
+              ? "bg-white/10 text-paper group-hover:bg-accent group-hover:text-accent-ink"
+              : "bg-paper-2 text-ink group-hover:bg-ink group-hover:text-paper"
+          }`}
+        >
+          <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+          <span className="sr-only">상세 보기</span>
+        </span>
+      </div>
+
+      <h3
+        className={`font-semibold tracking-[-0.03em] text-balance ${
+          isLead
+            ? "text-[clamp(1.75rem,3.8vw,3rem)] leading-[1.08]"
+            : "text-[clamp(1.3rem,2.2vw,1.7rem)] leading-[1.2]"
+        }`}
+      >
+        {noBreakDots(project.title)}
+      </h3>
+
+      <p
+        className={`mt-4 leading-[1.75] ${
+          isLead
+            ? "max-w-[62ch] text-[15px] text-paper/75 md:text-[17px]"
+            : "text-[15px] text-ink-2"
+        }`}
+      >
+        {project.description}
+      </p>
+
+      <div className="mt-auto pt-8">
+        <p
+          className={`font-mono text-[11px] leading-relaxed ${
+            isLead ? "text-paper/55" : "text-muted"
+          }`}
+        >
+          {project.techStack.join("  ·  ")}
+        </p>
+
+        {hasLinks && (
+          <div className="mt-5 flex flex-wrap gap-2">
+            {project.playStoreUrl && (
+              <StoreLink
+                href={project.playStoreUrl}
+                label="Google Play"
+                dark={isLead}
+              >
+                <PlayStoreIcon className="h-3.5 w-3.5" />
+              </StoreLink>
+            )}
+            {project.appStoreUrl && (
+              <StoreLink
+                href={project.appStoreUrl}
+                label="App Store"
+                dark={isLead}
+              >
+                <AppStoreIcon className="h-3.5 w-3.5" />
+              </StoreLink>
+            )}
+            {project.githubUrl && (
+              <StoreLink href={project.githubUrl} label="GitHub" dark={isLead}>
+                <GitHubIcon className="h-3.5 w-3.5" />
+              </StoreLink>
+            )}
+            {project.liveUrl && (
+              <StoreLink href={project.liveUrl} label="Live" dark={isLead}>
+                <ExternalLink className="h-3.5 w-3.5" strokeWidth={2} />
+              </StoreLink>
+            )}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
 function StoreLink({
   href,
   label,
+  dark,
   children,
 }: {
   href: string;
   label: string;
+  dark?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -320,7 +445,11 @@ function StoreLink({
       target="_blank"
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}
-      className="relative z-10 inline-flex h-7 items-center gap-1.5 border border-rule bg-paper px-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-2 transition-colors hover:border-ink hover:text-ink"
+      className={`relative z-10 inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-semibold transition-colors ${
+        dark
+          ? "bg-white text-[#17160f] hover:bg-accent hover:text-accent-ink"
+          : "bg-paper-2 text-ink hover:bg-ink hover:text-paper"
+      }`}
     >
       {children}
       {label}
@@ -328,7 +457,13 @@ function StoreLink({
   );
 }
 
-function DrawerBlock({ label, children }: { label: string; children: React.ReactNode }) {
+function DrawerBlock({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <section>
       <h4 className="eyebrow mb-4">{label}</h4>
@@ -351,10 +486,10 @@ function DrawerLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex h-10 items-center gap-2 px-4 text-sm font-semibold transition-colors ${
+      className={`inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors ${
         primary
           ? "bg-ink text-paper hover:bg-accent hover:text-accent-ink"
-          : "border border-rule text-ink hover:border-ink"
+          : "bg-card text-ink hover:bg-ink hover:text-paper"
       }`}
     >
       {children}

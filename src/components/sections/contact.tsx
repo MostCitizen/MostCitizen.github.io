@@ -1,87 +1,86 @@
+"use client";
+
 import React from "react";
 import { portfolioData } from "@/data/portfolio";
 import { ArrowUpRight } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ExpandPanel } from "@/components/section-shell";
+
+const ease = [0.22, 1, 0.36, 1] as const;
 
 export function Contact() {
-  const rows = [
+  const reduce = useReducedMotion();
+  const reveal = (delay = 0) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 28 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, margin: "0px 0px -60px 0px" },
+          transition: { duration: 0.7, delay, ease },
+        };
+
+  const links = [
     portfolioData.phone && {
-      label: "Phone",
-      value: portfolioData.phone,
+      label: portfolioData.phone,
       href: `tel:${portfolioData.phone}`,
       external: false,
     },
-    {
-      label: "GitHub",
-      value: portfolioData.github.replace(/^https?:\/\//, ""),
-      href: portfolioData.github,
-      external: true,
-    },
-    {
-      label: "Résumé",
-      value: "LeeHoYoon_Portfolio.pdf",
-      href: "/LeeHoYoon_Portfolio.pdf",
-      external: true,
-    },
-  ].filter(Boolean) as { label: string; value: string; href: string; external: boolean }[];
+    { label: "GitHub", href: portfolioData.github, external: true },
+    { label: "Resume PDF", href: "/LeeHoYoon_Portfolio.pdf", external: true },
+  ].filter(Boolean) as { label: string; href: string; external: boolean }[];
 
   return (
-    <section id="contact" className="px-5 sm:px-8">
-      <div className="mx-auto max-w-[1200px] border-t border-rule py-20 md:py-28">
-        <div className="mb-6 flex items-baseline gap-3">
-          <span className="font-mono text-[11px] tabular-nums text-accent">04</span>
-          <span className="eyebrow">Contact</span>
-        </div>
+    <ExpandPanel id="contact" tone="accent" behind="sand">
+      <div className="mx-auto max-w-[1200px] pb-16 pt-24 md:pb-20 md:pt-36">
+        <motion.p {...reveal(0)} className="eyebrow mb-6 flex items-center gap-3">
+          <span aria-hidden className="h-[2px] w-6 bg-ink" />
+          Contact
+        </motion.p>
 
-        <h2 className="max-w-[18ch] font-display text-[clamp(2.25rem,6vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink text-balance">
+        <motion.h2
+          {...reveal(0.08)}
+          className="max-w-[18ch] font-display text-[clamp(2.4rem,6.5vw,5.25rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink text-balance"
+        >
           함께 만들 일이 있다면,
           <br />
-          <span className="text-muted">편하게 연락 주세요.</span>
-        </h2>
-        <p className="mt-6 text-[15px] md:text-base leading-relaxed text-ink-2">
-          채용 제안이나 기술 협업에 열려 있습니다.
-        </p>
-
-        <a
-          href={`mailto:${portfolioData.email}`}
-          className="group mt-12 md:mt-16 flex items-center justify-between gap-4 border-y-2 border-ink py-6 md:py-8 transition-colors hover:text-accent"
+          편하게 연락 주세요.
+        </motion.h2>
+        <motion.p
+          {...reveal(0.14)}
+          className="mt-6 text-[15px] leading-relaxed text-ink-2 md:text-lg"
         >
-          <span className="min-w-0 break-all font-display text-[clamp(1.25rem,4.2vw,3rem)] font-semibold tracking-[-0.03em]">
+          채용 제안이나 기술 협업에 열려 있습니다.
+        </motion.p>
+
+        <motion.a
+          {...reveal(0.2)}
+          href={`mailto:${portfolioData.email}`}
+          className="group mt-14 inline-flex max-w-full items-center gap-4 md:mt-20 md:gap-6"
+        >
+          <span className="link-underline min-w-0 break-all font-display text-[clamp(1.4rem,4.6vw,3.5rem)] font-semibold tracking-[-0.03em] text-ink">
             {portfolioData.email}
           </span>
-          <span className="flex h-12 w-12 flex-none items-center justify-center bg-ink text-paper transition-colors group-hover:bg-accent group-hover:text-accent-ink md:h-16 md:w-16">
-            <ArrowUpRight
-              className="h-5 w-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 md:h-6 md:w-6"
-              strokeWidth={2}
-            />
+          <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-white text-[#c2410c] transition-transform duration-300 group-hover:rotate-45 md:h-16 md:w-16">
+            <ArrowUpRight className="h-5 w-5 md:h-6 md:w-6" strokeWidth={2} />
           </span>
-        </a>
+        </motion.a>
 
-        <ul className="grid grid-cols-1 sm:grid-cols-3">
-          {rows.map((row, i) => (
-            <li
-              key={row.label}
-              className={`border-b border-rule sm:border-b-0 ${i > 0 ? "sm:border-l sm:pl-6" : ""}`}
-            >
+        <motion.ul {...reveal(0.26)} className="mt-10 flex flex-wrap gap-2.5">
+          {links.map((link) => (
+            <li key={link.label}>
               <a
-                href={row.href}
-                {...(row.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="group flex items-center justify-between gap-3 py-5"
+                href={link.href}
+                {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-white/15 px-5 text-sm font-semibold text-ink tabular-nums transition-colors hover:bg-white hover:text-[#c2410c]"
               >
-                <span>
-                  <span className="eyebrow block">{row.label}</span>
-                  <span className="mt-1.5 block text-[15px] font-medium text-ink tabular-nums transition-colors group-hover:text-accent">
-                    {row.value}
-                  </span>
-                </span>
-                <ArrowUpRight
-                  className="h-4 w-4 flex-none text-muted transition-colors group-hover:text-accent"
-                  strokeWidth={2}
-                />
+                {link.label}
+                <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
               </a>
             </li>
           ))}
-        </ul>
+        </motion.ul>
       </div>
-    </section>
+    </ExpandPanel>
   );
 }

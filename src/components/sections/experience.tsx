@@ -11,7 +11,6 @@ export function Experience() {
   return (
     <SectionShell
       id="experience"
-      index="02"
       label="Experience"
       title={
         <>

@@ -1,19 +1,18 @@
 import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/sections/hero";
 import { Skills } from "@/components/sections/skills";
-import { Experience } from "@/components/sections/experience";
 import { Projects } from "@/components/sections/projects";
 import { Contact } from "@/components/sections/contact";
 import { Footer } from "@/components/footer";
 
+// Experience section is hidden for now (component kept in sections/experience.tsx).
 export default function Home() {
   return (
-    <main className="min-h-screen bg-paper text-ink">
+    <main className="min-h-screen">
       <Navbar />
       <Hero />
-      <Projects />
-      <Experience />
       <Skills />
+      <Projects />
       <Contact />
       <Footer />
     </main>

@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 /*
- * Design direction: "Engineering spec sheet"
- * Warm paper + ink, hairline rules, numbered sections, mono metadata,
- * one signal accent (orange). No soft cards, no glass.
+ * Design direction: warm paper + ink, one orange accent.
+ * Sections are told apart by background tone (paper / ink / paper-2 / accent),
+ * not by rules. Tone classes re-map the color variables, so every
+ * text-ink / bg-paper inside a toned section flips automatically.
  */
 
 @theme inline {
@@ -18,46 +19,115 @@
   --color-ink-2: var(--ink-2);
   --color-muted: var(--muted);
   --color-rule: var(--rule);
-  --color-rule-strong: var(--rule-strong);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-card: var(--card);
+
+  --animate-drift: drift 18s ease-in-out infinite alternate;
+  --animate-scroll-cue: scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  --animate-marquee: marquee 40s linear infinite;
 }
 
-:root {
+:root,
+.tone-paper {
   --paper: #f4f2ec;
   --paper-2: #ebe8df;
+  --card: #fbfaf6;
   --ink: #17160f;
   --ink-2: #3a382f;
   --muted: #6b675c;
   --rule: #d8d4c8;
-  --rule-strong: #17160f;
   --accent: #c2410c;
   --accent-ink: #ffffff;
   --accent-soft: rgba(194, 65, 12, 0.08);
   color-scheme: light;
 }
 
-.dark {
-  --paper: #11110e;
-  --paper-2: #1a1a16;
-  --ink: #ecebe4;
-  --ink-2: #c9c7bd;
-  --muted: #8f8b7e;
-  --rule: #2c2b25;
-  --rule-strong: #ecebe4;
-  --accent: #ff7a45;
-  --accent-ink: #11110e;
-  --accent-soft: rgba(255, 122, 69, 0.1);
-  color-scheme: dark;
+.tone-sand {
+  --paper: #e9e5da;
+  --paper-2: #dfdacd;
+  --card: #f7f5ef;
+  --rule: #d2cdbf;
 }
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* vars-ink: same palette without painting a background (used by the navbar) */
+.tone-ink,
+.vars-ink {
+  --paper: #17160f;
+  --paper-2: #222119;
+  --card: #1f1e17;
+  --ink: #f4f2ec;
+  --ink-2: #d4d1c6;
+  --muted: #9b978a;
+  --rule: #34332b;
+  --accent: #ff8a57;
+  --accent-ink: #17160f;
+  --accent-soft: rgba(255, 138, 87, 0.12);
+}
+
+.tone-accent {
+  --paper: #c2410c;
+  --paper-2: #ad3a0b;
+  --card: #b43c0b;
+  --ink: #ffffff;
+  --ink-2: rgba(255, 255, 255, 0.9);
+  --muted: rgba(255, 255, 255, 0.82);
+  --rule: rgba(255, 255, 255, 0.28);
+  --accent: #17160f;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(255, 255, 255, 0.12);
+}
+
+.tone-paper,
+.tone-sand,
+.tone-ink,
+.tone-accent {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+@keyframes drift {
+  0% {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(8%, 6%, 0) scale(1.15);
+  }
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
 
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: 4rem;
 }
 
 body {
@@ -65,7 +135,6 @@ body {
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-feature-settings: "ss06", "tnum" 0;
   word-break: keep-all;
 }
 
@@ -75,12 +144,10 @@ body {
 }
 
 @layer components {
-  /* Section label rail: "01 — Skills" */
   .eyebrow {
-    @apply font-mono text-[11px] uppercase tracking-[0.14em] text-muted;
+    @apply font-mono text-[11px] uppercase tracking-[0.16em] text-muted;
   }
 
-  /* Underline link that grows from the left */
   .link-underline {
     background-image: linear-gradient(currentColor, currentColor);
     background-size: 0% 1px;
@@ -108,10 +175,10 @@ button:focus-visible,
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--rule);
+  background: #d8d4c8;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--muted);
+  background: #6b675c;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -131,6 +198,7 @@ button:focus-visible,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
