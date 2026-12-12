@@ -1,89 +1,147 @@
 @import "tailwindcss";
 
+/*
+ * Design direction: "Engineering spec sheet"
+ * Warm paper + ink, hairline rules, numbered sections, mono metadata,
+ * one signal accent (orange). No soft cards, no glass.
+ */
+
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-primary: #615fff;
-  --color-primary-hover: #4f39f6;
+  --font-sans: "Pretendard Variable", Pretendard, var(--font-geist-sans), -apple-system,
+    BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-display: var(--font-geist-sans), "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
 }
 
-/* 다크모드 전략 설정 (Tailwind CSS v4 대응) */
+:root {
+  --paper: #f4f2ec;
+  --paper-2: #ebe8df;
+  --ink: #17160f;
+  --ink-2: #3a382f;
+  --muted: #6b675c;
+  --rule: #d8d4c8;
+  --rule-strong: #17160f;
+  --accent: #c2410c;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(194, 65, 12, 0.08);
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #11110e;
+  --paper-2: #1a1a16;
+  --ink: #ecebe4;
+  --ink-2: #c9c7bd;
+  --muted: #8f8b7e;
+  --rule: #2c2b25;
+  --rule-strong: #ecebe4;
+  --accent: #ff7a45;
+  --accent-ink: #11110e;
+  --accent-soft: rgba(255, 122, 69, 0.1);
+  color-scheme: dark;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  scroll-padding-top: 4.5rem;
 }
 
 body {
-  @apply bg-white text-zinc-900 transition-colors duration-500 antialiased;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+  overflow-x: clip;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss06", "tnum" 0;
+  word-break: keep-all;
 }
 
-/* 다크모드일 때 완전히 다른 배경색과 텍스트색 적용 */
-.dark body {
-  background-color: #050505; /* 더 깊은 검정색 */
-  color: #f4f4f5; /* 밝은 회색/흰색 */
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
-/* 부드러운 스크롤 바 스타일 */
+@layer components {
+  /* Section label rail: "01 — Skills" */
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-[0.14em] text-muted;
+  }
+
+  /* Underline link that grows from the left */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.3s ease;
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  @apply bg-transparent;
+  background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
-  @apply bg-zinc-300 rounded-full hover:bg-zinc-400 transition-colors;
+  background: var(--rule);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
 }
 
-.dark ::-webkit-scrollbar-thumb {
-  @apply bg-zinc-800 hover:bg-zinc-700;
-}
-
-/* 라이트모드 카드: 밝고 산뜻함 */
-.glass-card {
-  @apply bg-white border border-zinc-200 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-500;
-}
-
-/* 다크모드 카드: 깊이감 있고 세련됨 */
-.dark .glass-card {
-  background-color: rgba(24, 24, 27, 0.4); /* zinc-900 with opacity */
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(63, 63, 70, 0.3); /* zinc-700 with opacity */
-  box-shadow: none;
-}
-
-/* 텍스트 그라데이션 애니메이션용 */
-@keyframes gradient-move {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.animate-gradient {
-  background-size: 200% auto;
-  animation: gradient-move 5s linear infinite;
-}
-
-
-/* 스크롤바 감추기 유틸리티 */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .no-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-/* 인쇄 최적화 스타일 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
 @media print {
-  nav, footer, .no-print {
+  nav,
+  footer,
+  .no-print {
     display: none !important;
   }
   body {
-    background: white !important;
+    background: #fff !important;
     color: #0f172a !important;
     font-size: 10pt !important;
   }
@@ -92,11 +150,4 @@ body {
     padding-bottom: 1rem !important;
     min-height: auto !important;
   }
-  .glass-card {
-    border: 1px solid #e2e8f0 !important;
-    box-shadow: none !important;
-    background: transparent !important;
-  }
 }
-
-

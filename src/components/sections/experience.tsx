@@ -2,74 +2,75 @@
 
 import React from "react";
 import { portfolioData } from "@/data/portfolio";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { SectionShell } from "@/components/section-shell";
 
 export function Experience() {
-  return (
-    <section id="experience" className="py-32 px-6">
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-24">
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="flex items-center gap-2 mb-4"
-          >
-            <span className="w-12 h-[2px] bg-primary" />
-            <span className="text-sm font-black uppercase tracking-[0.4em] text-zinc-400">Career Path</span>
-          </motion.div>
-          <h3 className="text-5xl md:text-7xl font-bold tracking-tighter">Professional <br /> <span className="text-zinc-400">Experience</span></h3>
-        </div>
+  const reduce = useReducedMotion();
 
-        <div className="space-y-20">
-          {portfolioData.experiences.map((exp, index) => (
-            <motion.div 
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="relative grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-12"
+  return (
+    <SectionShell
+      id="experience"
+      index="02"
+      label="Experience"
+      title={
+        <>
+          의료 CRM/EMR 실무 <span className="whitespace-nowrap">2년 10개월,</span>
+          <br className="hidden sm:block" /> 그리고 상용 앱 출시.
+        </>
+      }
+      lead="정규직·프리랜서로 의료 솔루션의 성능과 구조를 개선했고, 지금은 모바일·백엔드 서비스를 직접 운영하고 있습니다."
+    >
+      <ol className="border-t-2 border-ink">
+        {portfolioData.experiences.map((exp, index) => {
+          const isCurrent = /present/i.test(exp.period);
+          return (
+            <motion.li
+              key={`${exp.company}-${exp.period}`}
+              initial={reduce ? false : { opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, margin: "0px 0px -40px 0px" }}
+              transition={{ duration: 0.4 }}
+              className="grid grid-cols-1 gap-y-4 border-b border-rule py-8 md:grid-cols-[13rem_1fr] md:gap-x-10 md:py-12"
             >
-              {/* 왼쪽: 기간 정보 */}
-              <div className="md:col-span-3">
-                <div className="sticky top-32">
-                  <span className="text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
-                    {exp.period}
+              <div className="flex items-baseline gap-3 md:flex-col md:gap-2">
+                <span className="font-mono text-sm tabular-nums text-ink">{exp.period}</span>
+                {isCurrent && (
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+                    </span>
+                    Now
                   </span>
-                  <div className="h-[1px] w-8 bg-zinc-200 dark:bg-zinc-800 mt-4" />
-                </div>
+                )}
               </div>
 
-              {/* 오른쪽: 직무 및 성과 상세 */}
-              <div className="md:col-span-9 space-y-6">
-                <div>
-                  <h3 className="text-3xl md:text-4xl font-bold tracking-tight mb-2 text-zinc-900 dark:text-zinc-100">
-                    {exp.role}
-                  </h3>
-                  <h4 className="text-xl font-medium text-zinc-500 dark:text-zinc-400 tracking-tight">
-                    {exp.company}
-                  </h4>
-                </div>
-                
-                <ul className="space-y-6">
+              <div className="min-w-0">
+                <p className="text-[15px] text-muted">{exp.company}</p>
+                <h3 className="mt-1.5 text-[clamp(1.35rem,2.6vw,1.9rem)] font-semibold leading-snug tracking-[-0.02em] text-ink text-balance">
+                  {exp.role}
+                </h3>
+
+                <ul className="mt-6 max-w-[72ch] space-y-3">
                   {exp.description.map((item, i) => (
-                    <li key={i} className="group flex gap-4 text-zinc-800 dark:text-zinc-200 text-lg font-normal leading-relaxed">
-                      <span className="flex-none w-1.5 h-1.5 rounded-full bg-primary/30 mt-3 group-hover:bg-primary transition-colors" />
-                      <span className="flex-1">{item}</span>
+                    <li
+                      key={i}
+                      className="grid grid-cols-[1.5rem_1fr] text-[15px] md:text-[17px] leading-[1.75] text-ink-2"
+                    >
+                      <span aria-hidden className="text-muted">
+                        –
+                      </span>
+                      <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-
-              {/* 하단 구분선 (마지막 항목 제외) */}
-              {index !== portfolioData.experiences.length - 1 && (
-                <div className="col-span-full border-b border-zinc-100 dark:border-zinc-900 pt-12" />
-              )}
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
+              <span className="sr-only">{index + 1}번째 경력</span>
+            </motion.li>
+          );
+        })}
+      </ol>
+    </SectionShell>
   );
 }

@@ -2,6 +2,7 @@ import React from "react";
 
 export const GitHubIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width="24"
     height="24"
@@ -20,6 +21,7 @@ export const GitHubIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 export const LinkedInIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width="24"
     height="24"
@@ -39,6 +41,7 @@ export const LinkedInIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 export const PlayStoreIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 466 511.98"
     fill="none"
@@ -67,6 +70,7 @@ export const PlayStoreIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 export const AppStoreIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 814 1000"
     fill="currentColor"

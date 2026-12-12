@@ -1,34 +1,38 @@
 "use client";
 
 import * as React from "react";
-import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
 function useMounted() {
-  const mounted = React.useSyncExternalStore(
+  return React.useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
   );
-
-  return mounted;
 }
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const mounted = useMounted();
+
   if (!mounted) {
-    return <div className="p-2 h-9 w-9" />;
+    return <span className="inline-block h-8 w-[4.5rem]" aria-hidden />;
   }
+
+  const isDark = resolvedTheme === "dark";
 
   return (
     <button
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="relative rounded-full p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors h-9 w-9 flex items-center justify-center overflow-hidden"
-      aria-label="Toggle theme"
+      type="button"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      aria-label={isDark ? "라이트 모드로 전환" : "다크 모드로 전환"}
+      className="inline-flex h-8 items-center gap-2 border border-rule px-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-ink hover:text-ink"
     >
-      <Sun className="h-5 w-5 transition-all dark:rotate-90 dark:scale-0 scale-100 rotate-0" />
-      <Moon className="absolute h-5 w-5 transition-all dark:rotate-0 dark:scale-100 scale-0 -rotate-90" />
+      <span
+        aria-hidden
+        className={`h-2 w-2 rounded-full transition-colors ${isDark ? "bg-accent" : "bg-ink"}`}
+      />
+      {isDark ? "Dark" : "Light"}
     </button>
   );
 }

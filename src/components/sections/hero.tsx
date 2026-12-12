@@ -2,113 +2,111 @@
 
 import React from "react";
 import { portfolioData } from "@/data/portfolio";
-import { motion } from "framer-motion";
-import { ArrowDown, FileText } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+
+const ease = [0.22, 1, 0.36, 1] as const;
 
 export function Hero() {
-  return (
-    <section className="min-h-screen flex flex-col justify-center items-center px-6 pt-28 pb-12 md:pt-32 relative overflow-hidden">
-      {/* 배경 장식 요소 */}
-      <div className="absolute top-1/4 -left-20 w-72 h-72 bg-primary/10 dark:bg-primary/5 rounded-full blur-3xl -z-10" />
-      <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-primary/10 dark:bg-primary/5 rounded-full blur-3xl -z-10" />
+  const reduce = useReducedMotion();
+  const fade = (delay: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 10 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.6, delay, ease },
+        };
 
-      <div className="max-w-4xl w-full text-center space-y-8">
+  return (
+    <section id="main-content" className="px-5 sm:px-8 pt-28 md:pt-36 pb-16 md:pb-20">
+      <div className="mx-auto max-w-[1200px]">
+        {/* Meta line */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          {...fade(0)}
+          className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-rule pb-4"
         >
-          <h2 className="text-zinc-500 dark:text-zinc-400 font-semibold tracking-[0.2em] uppercase text-xs mb-6">
-            Software Engineer Portfolio
-          </h2>
-          <h1 className="text-6xl md:text-8xl font-bold tracking-tighter leading-[1.1]">
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-zinc-900 via-primary to-zinc-900 dark:from-white dark:via-primary dark:to-white bg-[length:200%_auto] animate-gradient">{portfolioData.name}</span>
-          </h1>
-          <p className="text-2xl md:text-3xl font-medium text-zinc-400 dark:text-zinc-500 mt-4 tracking-tight">
-            Building efficient code & scalable systems.
-          </p>
+          <span className="eyebrow">Portfolio — 2026</span>
+          <span className="eyebrow">C# · .NET · WPF · Flutter · Node.js</span>
         </motion.div>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-base md:text-lg text-zinc-600 dark:text-zinc-300 max-w-3xl mx-auto leading-relaxed whitespace-pre-line break-keep"
-        >
-          {portfolioData.about}
-        </motion.p>
+        {/* Headline */}
+        <div className="grid grid-cols-1 gap-y-10 pt-10 md:pt-14 lg:grid-cols-12 lg:gap-x-8">
+          <motion.div {...fade(0.05)} className="lg:col-span-8">
+            <h1 className="text-ink">
+              <span className="block text-[clamp(4.5rem,15vw,11rem)] font-bold leading-[0.9] tracking-[-0.05em]">
+                {portfolioData.name}
+                <span className="text-accent">.</span>
+              </span>
+              <span className="mt-6 block font-display text-[clamp(1.6rem,3.6vw,2.75rem)] font-medium leading-[1.1] tracking-[-0.03em] text-ink-2">
+                Efficient code &amp;
+                <br />
+                scalable systems.
+              </span>
+            </h1>
+          </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto"
+          <motion.div
+            {...fade(0.12)}
+            className="lg:col-span-4 flex flex-col justify-end gap-8"
+          >
+            <p className="max-w-[44ch] text-[15px] md:text-base leading-[1.75] text-ink-2 whitespace-pre-line">
+              {portfolioData.about}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a
+                href="#projects"
+                className="group inline-flex h-11 items-center gap-2 bg-accent px-5 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90"
+              >
+                프로젝트 보기
+                <ArrowDown
+                  className="h-4 w-4 transition-transform group-hover:translate-y-0.5"
+                  strokeWidth={2}
+                />
+              </a>
+              <a
+                href={`mailto:${portfolioData.email}`}
+                className="group inline-flex items-center gap-1 text-sm font-semibold text-ink"
+              >
+                <span className="link-underline">연락하기</span>
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  strokeWidth={2}
+                />
+              </a>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Impact strip — spec-sheet style */}
+        <motion.dl
+          {...fade(0.2)}
+          aria-label="주요 성과"
+          className="mt-16 md:mt-24 grid grid-cols-2 lg:grid-cols-4 border-t-2 border-ink"
         >
-          {portfolioData.highlights.map((item) => (
-            <div key={item.label} className="glass-card rounded-2xl px-4 py-5">
-              <div className="text-xl md:text-2xl font-bold tracking-tight text-primary tabular-nums">
-                {item.value}
-              </div>
-              <div className="text-xs md:text-sm text-zinc-500 dark:text-zinc-400 mt-1 break-keep">
-                {item.label}
-              </div>
+          {portfolioData.highlights.map((item, i) => (
+            <div
+              key={item.label}
+              className={`flex flex-col gap-3 py-6 pr-4 ${
+                i % 2 === 1 ? "pl-4 border-l border-rule" : ""
+              } ${i >= 2 ? "border-t border-rule lg:border-t-0" : ""} ${
+                i === 2 ? "lg:pl-4 lg:border-l" : ""
+              }`}
+            >
+              <dt className="order-2 text-[13px] leading-snug text-muted">{item.label}</dt>
+              <dd className="order-1 flex items-baseline gap-2">
+                <span className="font-mono text-[10px] text-accent">
+                  {String.fromCharCode(97 + i)}.
+                </span>
+                <span className="font-display text-[clamp(1.15rem,2.4vw,1.75rem)] font-semibold tracking-[-0.02em] text-ink whitespace-nowrap tabular-nums">
+                  {item.value}
+                </span>
+              </dd>
             </div>
           ))}
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="pt-4 flex flex-col sm:flex-row justify-center gap-4"
-        >
-          <a
-            href="#projects"
-            className="px-8 py-4 bg-primary text-white rounded-full font-bold shadow-xl shadow-primary/20 hover:bg-primary-hover hover:scale-105 transition-all active:scale-95 text-center"
-          >
-            View Projects
-          </a>
-          <a
-            href="/LeeHoYoon_Portfolio.pdf"
-            download="LeeHoYoon_Portfolio.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-8 py-4 glass-card rounded-full font-bold flex items-center justify-center gap-2 hover:bg-primary/5 dark:hover:bg-primary/5 hover:border-primary/30 transition-all hover:scale-105 active:scale-95 text-primary text-center"
-          >
-            <FileText className="w-5 h-5" />
-            PDF Download
-          </a>
-          <a
-            href="#contact"
-            className="px-8 py-4 glass-card rounded-full font-bold hover:bg-primary/5 dark:hover:bg-primary/5 hover:border-primary/30 transition-all hover:scale-105 active:scale-95 text-center"
-          >
-            Contact Me
-          </a>
-        </motion.div>
+        </motion.dl>
       </div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 1 }}
-        className="mt-12 hidden md:block"
-      >
-        <div className="flex flex-col items-center gap-2 text-zinc-400">
-          <span className="text-[10px] uppercase tracking-[0.3em] font-bold">Scroll</span>
-          <ArrowDown className="h-4 w-4 animate-bounce" />
-        </div>
-      </motion.div>
-
-      <style jsx>{`
-        @keyframes gradient {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
-        }
-        .animate-gradient {
-          animation: gradient 6s ease infinite;
-        }
-      `}</style>
     </section>
   );
 }

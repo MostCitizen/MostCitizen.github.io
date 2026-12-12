@@ -8,19 +8,13 @@ import { Footer } from "@/components/footer";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50">
+    <main className="min-h-screen bg-paper text-ink">
       <Navbar />
       <Hero />
-      <div id="about" className="scroll-mt-20">
-        <Skills />
-      </div>
+      <Projects />
       <Experience />
-      <div className="scroll-mt-20">
-        <Projects />
-      </div>
-      <div id="contact" className="scroll-mt-20">
-        <Contact />
-      </div>
+      <Skills />
+      <Contact />
       <Footer />
     </main>
   );
