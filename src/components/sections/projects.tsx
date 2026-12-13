@@ -67,7 +67,7 @@ export function Projects() {
       label="Selected Work"
       title={
         <>
-          성능 병목, 레거시 전환,
+          <span className="font-normal text-muted">성능 병목, 레거시 전환,</span>
           <br className="hidden sm:block" /> 그리고 상용 출시.
         </>
       }
@@ -143,7 +143,7 @@ export function Projects() {
                   </span>
                   <h3
                     id="project-drawer-title"
-                    className="mt-2 text-[clamp(1.4rem,3vw,2rem)] font-semibold leading-[1.2] tracking-[-0.025em] text-balance"
+                    className="mt-2 text-[clamp(1.625rem,3.2vw,2.375rem)] font-bold leading-[1.18] tracking-[-0.04em] text-balance"
                   >
                     {noBreakDots(selected.title)}
                   </h3>
@@ -159,13 +159,13 @@ export function Projects() {
                 </button>
               </div>
 
-              <div className="no-scrollbar flex-1 space-y-10 overflow-y-auto px-6 pb-10 sm:px-10">
+              <div className="no-scrollbar flex-1 space-y-12 overflow-y-auto px-6 pb-10 sm:px-10">
                 {(selected.role || selected.contribution) && (
                   <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {selected.role && (
                       <div className="rounded-2xl bg-paper-2 p-5">
                         <dt className="eyebrow">Role</dt>
-                        <dd className="mt-2 text-sm font-medium leading-relaxed">
+                        <dd className="mt-2 text-[15px] font-semibold leading-relaxed">
                           {selected.role}
                         </dd>
                       </div>
@@ -173,7 +173,7 @@ export function Projects() {
                     {selected.contribution && (
                       <div className="rounded-2xl bg-accent-soft p-5">
                         <dt className="eyebrow">Contribution</dt>
-                        <dd className="mt-2 text-sm font-medium leading-relaxed text-accent">
+                        <dd className="mt-2 text-[15px] font-semibold leading-relaxed text-accent">
                           {selected.contribution}
                         </dd>
                       </div>
@@ -182,7 +182,7 @@ export function Projects() {
                 )}
 
                 <DrawerBlock label="Overview">
-                  <p className="whitespace-pre-line text-[15px] leading-[1.8] text-ink-2">
+                  <p className="whitespace-pre-line text-[17px] leading-[1.75] tracking-[-0.01em] text-ink">
                     {selected.longDescription || selected.description}
                   </p>
                 </DrawerBlock>
@@ -363,10 +363,10 @@ function CardContent({
       </div>
 
       <h3
-        className={`font-semibold tracking-[-0.03em] text-balance ${
+        className={`font-bold text-balance ${
           isLead
-            ? "text-[clamp(1.75rem,3.8vw,3rem)] leading-[1.08]"
-            : "text-[clamp(1.3rem,2.2vw,1.7rem)] leading-[1.2]"
+            ? "text-[clamp(1.75rem,3.6vw,2.875rem)] leading-[1.12] tracking-[-0.04em]"
+            : "text-[clamp(1.375rem,2.1vw,1.75rem)] leading-[1.25] tracking-[-0.035em]"
         }`}
       >
         {noBreakDots(project.title)}
@@ -375,8 +375,8 @@ function CardContent({
       <p
         className={`mt-4 leading-[1.75] ${
           isLead
-            ? "max-w-[62ch] text-[15px] text-paper/75 md:text-[17px]"
-            : "text-[15px] text-ink-2"
+            ? "max-w-[62ch] text-[15px] text-paper/60 md:text-base"
+            : "text-[15px] text-muted"
         }`}
       >
         {project.description}
@@ -384,8 +384,8 @@ function CardContent({
 
       <div className="mt-auto pt-8">
         <p
-          className={`font-mono text-[11px] leading-relaxed ${
-            isLead ? "text-paper/55" : "text-muted"
+          className={`font-mono text-[12px] leading-relaxed ${
+            isLead ? "text-paper/90" : "text-ink"
           }`}
         >
           {project.techStack.join("  ·  ")}
@@ -466,7 +466,7 @@ function DrawerBlock({
 }) {
   return (
     <section>
-      <h4 className="eyebrow mb-4">{label}</h4>
+      <h4 className="mb-4 text-[19px] font-bold tracking-[-0.025em] text-ink">{label}</h4>
       {children}
     </section>
   );

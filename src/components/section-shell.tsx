@@ -114,7 +114,7 @@ export function SectionShell({
               <motion.h2
                 variants={{ hidden: { y: "105%" }, shown: { y: "0%" } }}
                 transition={{ duration: 0.9, delay: 0.05, ease }}
-                className="font-display text-[clamp(2rem,4.6vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink text-balance"
+                className="font-display text-[clamp(2.125rem,6vw,4.75rem)] font-bold leading-[1.08] tracking-[-0.045em] text-ink text-balance"
               >
                 {title}
               </motion.h2>
@@ -123,7 +123,7 @@ export function SectionShell({
           {lead && (
             <motion.p
               {...fadeUp(0.2)}
-              className={`max-w-[56ch] whitespace-pre-line text-[15px] leading-[1.8] text-ink-2 md:text-base ${
+              className={`max-w-[56ch] whitespace-pre-line text-[15px] leading-[1.8] text-muted md:text-[17px] ${
                 layout === "split" ? "lg:col-span-5" : "mt-6"
               }`}
             >

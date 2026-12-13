@@ -64,7 +64,7 @@ export function Hero() {
         </motion.p>
 
         <h1 className="text-ink">
-          <span className="flex overflow-hidden pb-[0.06em] text-[clamp(5rem,19vw,15rem)] font-bold leading-[0.88] tracking-[-0.055em]">
+          <span className="flex overflow-hidden pb-[0.06em] text-[clamp(5rem,19vw,15rem)] font-extrabold leading-[0.88] tracking-[-0.06em]">
             {nameChars.map((ch, i) => (
               <motion.span
                 key={i}
@@ -86,8 +86,8 @@ export function Hero() {
             </motion.span>
           </span>
 
-          <span className="mt-6 block font-display text-[clamp(1.5rem,3.6vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.03em] text-ink-2 md:mt-8">
-            <RevealLine delay={0.55} reduce={reduce}>
+          <span className="mt-6 block font-display text-[clamp(1.375rem,2.6vw,2.125rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-ink md:mt-8">
+            <RevealLine delay={0.55} reduce={reduce} className="font-normal text-muted">
               Efficient code &amp;
             </RevealLine>
             <RevealLine delay={0.65} reduce={reduce}>

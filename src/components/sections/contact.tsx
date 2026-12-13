@@ -40,9 +40,9 @@ export function Contact() {
 
         <motion.h2
           {...reveal(0.08)}
-          className="max-w-[18ch] font-display text-[clamp(2.4rem,6.5vw,5.25rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink text-balance"
+          className="font-display text-[clamp(2.125rem,7.4vw,6.25rem)] font-bold leading-[1.06] tracking-[-0.05em] text-ink text-balance"
         >
-          함께 만들 일이 있다면,
+          <span className="font-normal text-muted">함께 만들 일이 있다면,</span>
           <br />
           편하게 연락 주세요.
         </motion.h2>
@@ -58,10 +58,10 @@ export function Contact() {
           href={`mailto:${portfolioData.email}`}
           className="group mt-14 inline-flex max-w-full items-center gap-4 md:mt-20 md:gap-6"
         >
-          <span className="link-underline min-w-0 break-all font-display text-[clamp(1.4rem,4.6vw,3.5rem)] font-semibold tracking-[-0.03em] text-ink">
+          <span className="link-underline min-w-0 break-all font-display text-[clamp(1.25rem,3vw,2.25rem)] font-medium tracking-[-0.025em] text-ink">
             {portfolioData.email}
           </span>
-          <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-white text-[#c2410c] transition-transform duration-300 group-hover:rotate-45 md:h-16 md:w-16">
+          <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-white text-[#c2410c] transition-transform duration-300 group-hover:rotate-45 md:h-14 md:w-14">
             <ArrowUpRight className="h-5 w-5 md:h-6 md:w-6" strokeWidth={2} />
           </span>
         </motion.a>
@@ -72,7 +72,7 @@ export function Contact() {
               <a
                 href={link.href}
                 {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-white/15 px-5 text-sm font-semibold text-ink tabular-nums transition-colors hover:bg-white hover:text-[#c2410c]"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-white/15 px-5 text-sm font-medium text-ink tabular-nums transition-colors hover:bg-white hover:text-[#c2410c]"
               >
                 {link.label}
                 <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
